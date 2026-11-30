@@ -169,7 +169,10 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
       <h1>상품 SEO 작성기</h1>
       <p>상품 이미지와 특장점을 넣으면 상품명 후보, 브라우저 타이틀, 메타태그(Author·Description·Keywords), 이미지 Alt 텍스트를 브랜드별 작성 기준에 맞춰 만듭니다. AZH, OPHE 등 브랜드를 고르거나 직접 입력하세요. 결과는 바로 고칠 수 있고, 고치는 동안 기준 검사가 다시 돌아갑니다.</p>
     </div>
-    <button class="btn" id="copyAll" type="button">전체 결과 복사</button>
+    <div class="actions">
+      <button class="btn" id="copyAll" type="button">전체 결과 복사</button>
+      <button class="btn" id="saveHtml" type="button">HTML로 저장</button>
+    </div>
   </header>
 
   <div class="grid">
@@ -901,6 +904,79 @@ ${(r.current_check?.length ? r.current_check : ["문제 없음"]).map(x=>"- "+x)
 ${(r.md_checks?.length ? r.md_checks : ["없음"]).map(x=>"- "+x).join("\n")}`;
   }
   $("copyAll").addEventListener("click", () => copy(fullText()));
+
+  // ---------- HTML 저장 ----------
+  function reportHtml() {
+    const r = result || {}, pi = r.product_info || {}, f = pi.functional || {}, k = kwValues(), b = brand();
+    const e = s => esc(s ?? "");
+    const row = (a, v) => `<tr><th>${e(a)}</th><td>${v}</td></tr>`;
+    const copyCell = v => `<div class="v">${e(v)}</div>`;
+    const list = a => `<ul>${(a && a.length ? a : ["없음"]).map(x => `<li>${e(x)}</li>`).join("")}</ul>`;
+    const names = (r.product_names || []).map((p, i) =>
+      `<li><b>${e(p.name)}</b>${i === 0 ? " (추천)" : ""}<br><span class="m">${e(p.reason)}${(p.search_terms || []).length ? " · 검색 워딩: " + e(p.search_terms.map(t => t.term + (typeof t.volume === "number" ? " 월 " + t.volume.toLocaleString() + "회" : " 추정")).join(", ")) : ""}</span></li>`).join("");
+    const date = new Date().toLocaleDateString("ko-KR");
+    return `<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${e(pi.name || "상품")} SEO · ${e(b.en)}</title>
+<style>
+body{font-family:"Noto Sans KR","Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#17201d;background:#f3f5f4;margin:0;padding:32px 16px;line-height:1.6}
+main{max-width:860px;margin:0 auto;background:#fff;border:1px solid #d3dad7;border-radius:8px;padding:28px}
+h1{font-size:1.4rem;margin:0 0 4px}h2{font-size:1rem;margin:28px 0 8px;padding-bottom:6px;border-bottom:1px solid #d3dad7}
+.m{color:#5d6a65;font-size:.86rem}table{width:100%;border-collapse:collapse;font-size:.92rem}
+th{text-align:left;vertical-align:top;width:140px;color:#5d6a65;font-weight:500;padding:8px 10px 8px 0}
+td{padding:8px 0;border-top:1px solid #eef1f0}.v{background:#f3f5f4;border-radius:6px;padding:8px 10px;word-break:break-all}
+ul{margin:0;padding-left:20px}pre{background:#f3f5f4;border-radius:6px;padding:12px;overflow-x:auto;font-size:.8rem}
+</style></head><body><main>
+<h1>${e(pi.name || "상품")} SEO</h1>
+<div class="m">${e(b.en)}${b.domain ? " · " + e(b.domain) : ""} · ${e(date)} 작성</div>
+
+<h2>파악한 상품 정보</h2>
+<table>${row("상품명", e(pi.name))}${row("용량", e(pi.volume))}${row("카테고리", e(pi.category))}${row("핵심 특징", e(pi.key_features))}${row("기능성화장품", e((f.status || "") + (f.basis ? " (근거: " + f.basis + ")" : "")))}</table>
+
+<h2>상품명 후보</h2>
+<ul>${names || "<li>없음</li>"}</ul>
+
+<h2>관리자 입력값</h2>
+<table>
+${row("브라우저 타이틀", copyCell($("title").value))}
+${row("메타태그1 Author", copyCell(author()))}
+${row("메타태그2 Description", copyCell($("desc").value))}
+${row("메타태그3 Keywords", copyCell(kwLine()) + `<div class="m">한국어: ${e(k.ko.filter(Boolean).join(", "))}<br>영어: ${e(k.en.filter(Boolean).join(", "))}<br>중국어: ${e(k.zh.filter(Boolean).join(", "))}</div>`)}
+${row("이미지 Alt 텍스트", copyCell($("alt").value))}
+${row("og:title", copyCell($("ogTitle").value))}
+${row("og:description", copyCell($("ogDesc").value))}
+</table>
+
+<h2>head 코드</h2>
+<pre>${e(headCode())}</pre>
+
+<h2>현재 SEO 값 점검</h2>
+${list(r.current_check)}
+
+<h2>MD 확인 필요 사항</h2>
+${list(r.md_checks)}
+</main></body></html>`;
+  }
+  function reportName() {
+    const raw = `${brand().en}_${(result?.product_info?.name || $("pname").value || "상품").trim()}_SEO`;
+    return raw.replace(/[\\/:*?"<>|]+/g, "").replace(/\s+/g, "_").slice(0, 80) + ".html";
+  }
+  $("saveHtml").addEventListener("click", async () => {
+    const html = reportHtml(), filename = reportName();
+    const dl = await downloadsP;
+    if (dl) {
+      try { await dl.save({ filename, data: html }); toast("저장했습니다"); }
+      catch (err) { if (!/cancel|declin|dismiss/.test(err?.code || "")) toast("저장하지 못했습니다. 전체 결과 복사를 이용하세요."); }
+      return;
+    }
+    // 아티팩트 밖(GitHub Pages 등)에서는 브라우저 다운로드를 쓴다
+    try {
+      const url = URL.createObjectURL(new Blob([html], { type: "text/html;charset=utf-8" }));
+      const a = document.createElement("a"); a.href = url; a.download = filename; document.body.append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); toast("저장했습니다");
+    } catch { toast("이 화면에서는 저장할 수 없습니다. 전체 결과 복사를 이용하세요."); }
+  });
+  const downloadsP = (async () => { try { return window.claude?.use ? await window.claude.use("downloads") : null; } catch { return null; } })();
   $("copyPrompt").addEventListener("click", () => copy(buildPrompt()));
 
   function setForm(d) {
