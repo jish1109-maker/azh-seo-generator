@@ -1,5 +1,5 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>
-<title>AZH 상품 SEO 작성기</title>
+<title>상품 SEO 작성기</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@500;600;700&family=Noto+Sans+KR:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -69,6 +69,9 @@ input:focus-visible,textarea:focus-visible,select:focus-visible,button:focus-vis
 .hint{font-size:.8rem;color:var(--muted);margin:0}
 
 details{border-top:1px solid var(--line);padding-top:12px}
+.brandbox{padding-bottom:14px;border-bottom:1px solid var(--line);gap:10px}
+.brandbox .row{grid-template-columns:1fr 1fr 1.2fr}
+select{appearance:auto}
 summary{cursor:pointer;font-weight:500;font-size:.86rem}
 details .field{margin-top:10px}
 
@@ -163,9 +166,9 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
 <div class="wrap">
   <header>
     <div>
-      <div class="eyebrow">AZH 상품 페이지 SEO</div>
+      <div class="eyebrow" id="eyebrow">AZH 상품 페이지 SEO</div>
       <h1>상품 SEO 작성기</h1>
-      <p>상품 이미지와 특장점을 넣으면 상품명 후보, 브라우저 타이틀, 메타태그(Author·Description·Keywords), 이미지 Alt 텍스트를 AZH 작성 기준에 맞춰 만듭니다. 결과는 바로 고칠 수 있고, 고치는 동안 기준 검사가 다시 돌아갑니다.</p>
+      <p>상품 이미지와 특장점을 넣으면 상품명 후보, 브라우저 타이틀, 메타태그(Author·Description·Keywords), 이미지 Alt 텍스트를 브랜드별 작성 기준에 맞춰 만듭니다. AZH, OPHE 등 브랜드를 고르거나 직접 입력하세요. 결과는 바로 고칠 수 있고, 고치는 동안 기준 검사가 다시 돌아갑니다.</p>
     </div>
     <button class="btn" id="copyAll" type="button">전체 결과 복사</button>
   </header>
@@ -174,6 +177,18 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
     <!-- 입력 -->
     <form class="panel side" id="form" autocomplete="off">
       <h2>상품 정보 입력</h2>
+
+      <div class="field brandbox">
+        <div class="row">
+          <div class="field"><label for="brandSel">브랜드</label>
+            <select id="brandSel"><option value="azh">AZH</option><option value="ophe">OPHE</option><option value="custom">직접 입력</option></select>
+          </div>
+          <div class="field"><label for="brandEn">영문명</label><input type="text" id="brandEn" placeholder="BRAND"></div>
+          <div class="field"><label for="brandKo">한글명</label><input type="text" id="brandKo" placeholder="브랜드"></div>
+        </div>
+        <div class="field"><label for="brandDomain">쇼핑몰 도메인</label><input type="text" id="brandDomain" placeholder="example.co.kr"></div>
+        <p class="hint" id="brandHint"></p>
+      </div>
 
       <div class="field">
         <span class="lbl">상품 이미지 <small>상세페이지 캡처, 패키지 사진 등</small></span>
@@ -234,7 +249,7 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
     <!-- 결과 -->
     <section class="results" id="results" aria-live="polite">
       <div class="example-band" id="exampleBand">
-        <span><b>예시 화면입니다.</b> 가상의 상품(그린티 밸런싱 샴푸)으로 채운 입력과 결과예요.</span>
+        <span><b>예시 화면입니다.</b> AZH 브랜드 기준, 가상의 상품(그린티 밸런싱 샴푸)으로 채운 입력과 결과예요.</span>
         <button class="btn" type="button" id="clearEx">비우고 새로 입력</button>
       </div>
 
@@ -248,7 +263,7 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
           <div>
             <div class="serp-l">네이버 · 모바일 폭</div>
             <div class="serp nv" aria-label="네이버 모바일 검색 결과 미리보기">
-              <span class="src"><i>A</i>AZH · azh.co.kr</span>
+              <span class="src"><i id="nvIcon">A</i><span id="nvSrc">AZH · azh.co.kr</span></span>
               <span class="h" id="nvTitle"></span>
               <span class="d" id="nvDesc"></span>
             </div>
@@ -256,7 +271,7 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
           <div>
             <div class="serp-l">구글 · PC 폭</div>
             <div class="serp gg" aria-label="구글 검색 결과 미리보기">
-              <span class="u">azh.co.kr › product</span>
+              <span class="u" id="ggSrc">azh.co.kr › product</span>
               <span class="h" id="serpTitle"></span>
               <span class="d" id="serpDesc"></span>
             </div>
@@ -283,10 +298,10 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
 
       <div class="card">
         <div class="card-h">
-          <div class="t"><h2>메타태그1 · Author</h2><span class="tag">고정값</span></div>
+          <div class="t"><h2>메타태그1 · Author</h2><span class="tag">브랜드 고정값</span></div>
           <button class="btn" type="button" data-copy="author">복사</button>
         </div>
-        <div class="fixed out" id="author">AZH | 에이제트에이치</div>
+        <div class="fixed out" id="author"></div>
       </div>
 
       <div class="card">
@@ -359,7 +374,38 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
 <script>
 (() => {
   const $ = id => document.getElementById(id);
-  const AUTHOR = "AZH | 에이제트에이치";
+  // ---------- 브랜드 ----------
+  // ko(한글 브랜드명)가 비어 있으면 Author는 영문명만, 한국어 키워드의 브랜드명 권장도 생략
+  const BRANDS = {
+    azh:  { label: "AZH",  en: "AZH",  ko: "에이제트에이치", domain: "azh.co.kr" },
+    ophe: { label: "OPHE", en: "OPHE", ko: "", domain: "ophe.kr" },
+    custom: { label: "직접 입력", en: "", ko: "", domain: "" }
+  };
+  const BKEY = "seo-brand-v1";
+  let brandState = { sel: "azh", vals: {} };
+  try { const s = JSON.parse(localStorage.getItem(BKEY) || "null"); if (s && BRANDS[s.sel]) brandState = { sel: s.sel, vals: s.vals || {} }; } catch {}
+  const brand = () => {
+    const base = BRANDS[brandState.sel] || BRANDS.azh, v = brandState.vals[brandState.sel] || {};
+    const pick = k => (v[k] !== undefined ? v[k] : base[k]).trim();
+    return { en: pick("en") || "BRAND", ko: pick("ko"), domain: pick("domain").replace(/^https?:\/\//, "").replace(/\/.*$/, "").toLowerCase() };
+  };
+  const author = () => brand().ko ? `${brand().en} | ${brand().ko}` : brand().en;
+  const brandLabel = () => brand().ko ? `${brand().en}(${brand().ko})` : brand().en;
+  const escRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const brandTail = () => new RegExp("\\|\\s*" + escRe(brand().en) + "\\s*$", "i");
+  function saveBrand() { try { localStorage.setItem(BKEY, JSON.stringify(brandState)); } catch {} }
+  function paintBrand() {
+    const b = brand();
+    $("brandSel").value = brandState.sel;
+    const base = BRANDS[brandState.sel], v = brandState.vals[brandState.sel] || {};
+    $("brandEn").value = v.en ?? base.en; $("brandKo").value = v.ko ?? base.ko; $("brandDomain").value = v.domain ?? base.domain;
+    $("author").textContent = author();
+    $("eyebrow").textContent = `${b.en} 상품 페이지 SEO`;
+    $("nvIcon").textContent = b.en.slice(0, 1);
+    $("nvSrc").textContent = `${b.en} · ${b.domain || "도메인 미입력"}`;
+    $("ggSrc").textContent = `${b.domain || "도메인 미입력"} › product`;
+    $("brandHint").textContent = b.ko ? `Author: ${author()}` : `한글 브랜드명이 비어 있어 Author는 "${b.en}"만 씁니다. 한글 브랜드명이 있으면 넣어 주세요.`;
+  }
 
   // ---------- 예시 데이터 (가상의 상품) ----------
   const EXAMPLE_INPUT = {
@@ -424,8 +470,8 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
     if (!v.trim()) return {cls:"", label:"0자", iss:[{msg:"타이틀이 비어 있습니다."}]};
     if (n > 40) iss.push({bad:true, msg:`최대 40자를 넘었습니다 (${n}자).`});
     else if (n < 22) iss.push({msg:"30자 안팎이 기준입니다. 핵심 키워드를 앞에 하나 더 넣어 보세요."});
-    if (!/\|\s*AZH\s*$/.test(v)) iss.push({msg:'끝을 "| AZH"로 맺어 주세요.'});
-    const body = v.replace(/\|\s*AZH\s*$/,"");
+    if (!brandTail().test(v)) iss.push({msg:`끝을 "| ${brand().en}"로 맺어 주세요.`});
+    const body = v.replace(brandTail(),"");
     const toks = body.split(/\s+/).filter(t => len(t) >= 2 && !/^\d/.test(t));
     const dup = new Set();
     toks.forEach(t => { const c = body.split(t).length - 1; if (c > 1) dup.add(t); });
@@ -463,7 +509,8 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
     const dups = lower.filter((s,i) => lower.indexOf(s) !== i);
     if (dups.length) iss.push({bad:true, msg:"같은 키워드가 중복됐습니다."});
     if (filled.some(s => s.includes(","))) iss.push({bad:true, msg:"키워드 안에 쉼표가 들어 있습니다."});
-    if (!k.en.some(s => /\bAZH\b/i.test(s))) iss.push({msg:"영어 키워드에 브랜드명 AZH를 넣어 주세요."});
+    if (brand().en && !k.en.some(s => squash(s).includes(squash(brand().en)))) iss.push({msg:`영어 키워드에 브랜드명 ${brand().en}를 넣어 주세요.`});
+    if (brand().ko && !k.ko.some(s => squash(s).includes(squash(brand().ko)))) iss.push({msg:`한국어 키워드에 브랜드명 ${brand().ko}를 넣으면 브랜드 검색에 도움이 됩니다.`});
     if (k.en.some(s => s && /[가-힣一-鿿]/.test(s))) iss.push({msg:"영어 칸에 한글·한자가 섞여 있습니다."});
     if (k.zh.some(s => s && !/^[一-鿿\s]+$/.test(s))) iss.push({msg:"중국어 칸은 간체 한자로만 적어 주세요."});
     if (k.ko.some(s => s && !/[가-힣]/.test(s))) iss.push({msg:"한국어 칸에 한글이 없는 키워드가 있습니다."});
@@ -483,7 +530,7 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
   }
   const dedupe = a => a.filter((x,i) => a.findIndex(y => y.msg === x.msg) === i);
   const squash = s => (s || "").replace(/\s+/g, "").toLowerCase();
-  const titleBody = t => (t || "").replace(/\|\s*AZH\s*$/, "").trim();
+  const titleBody = t => (t || "").replace(brandTail(), "").trim();
   const productName = () => (result?.product_info?.name || $("pname").value || "").trim();
 
   // 네이버: 앞쪽 배치와 값끼리의 일관성
@@ -550,11 +597,11 @@ pre.code{margin:0;font-family:var(--f-mono);font-size:.76rem;background:var(--su
     const t = $("title").value, d = $("desc").value;
     return [
       `<title>${esc(t)}</title>`,
-      `<meta name="author" content="${esc(AUTHOR)}">`,
+      `<meta name="author" content="${esc(author())}">`,
       `<meta name="description" content="${esc(d)}">`,
       `<meta name="keywords" content="${esc(kwLine())}">`,
       `<meta property="og:type" content="product">`,
-      `<meta property="og:site_name" content="AZH">`,
+      `<meta property="og:site_name" content="${esc(brand().en)}">`,
       `<meta property="og:title" content="${esc($("ogTitle").value)}">`,
       `<meta property="og:description" content="${esc($("ogDesc").value)}">`,
       `<meta property="og:image" content="(대표 상품 이미지 URL)">`,
@@ -685,7 +732,7 @@ ${r.map(x => `  ${x.kw}\t${x.vol}`).join("\n")}
     const cur = [v("curTitle") && "타이틀: " + v("curTitle"), v("curDesc") && "Description: " + v("curDesc"), v("curKw") && "Keywords: " + v("curKw")].filter(Boolean).join("\n") || "(입력 없음)";
     return `# 역할
 너는 10년 차 이커머스 SEO 전문가이자 화장품 광고 표현 규정에 밝은 담당자다.
-네이버 검색 노출을 최우선으로, 구글·바이두 검색 노출도 함께 고려해 AZH(에이제트에이치) 쇼핑몰 상품 페이지의 SEO 항목을 작성한다.
+네이버 검색 노출을 최우선으로, 구글·바이두 검색 노출도 함께 고려해 ${brandLabel()} 쇼핑몰(${brand().domain || "자사몰"}) 상품 페이지의 SEO 항목을 작성한다.
 
 # 입력
 ${images.length ? `- 첨부한 상품 이미지 ${images.length}장 (상세페이지/패키지). 이미지 속 상품명, 용량, 성분, 기능성화장품 표기를 읽어라.` : "- 첨부 이미지 없음"}
@@ -715,17 +762,17 @@ ${volBlock()}
 
 # 작성 규칙
 ## 브라우저 타이틀
-- 형식: [핵심 효능/카테고리 키워드] [상품명] [용량] | AZH
+- 형식: [핵심 효능/카테고리 키워드] [상품명] [용량] | ${brand().en}
 - 30자 내외, 최대 40자 (공백 포함). 가장 많이 검색될 단어를 앞에.
 - 같은 단어 두 번 금지 (예: "샴푸 ... 샴푸" 금지, "지성두피 ... 두피" 금지).
-## Author: "${AUTHOR}" 고정
+## Author: "${author()}" 고정
 ## Description
 - 한국어 80~120자(공백 포함), 1~2문장. 순서: 핵심 성분 → 사용감/효과 → 누구에게 좋은지.
 - 핵심 키워드 2~3개를 자연스러운 문장 안에 (나열 금지). 읽기 쉬운 문장.
 ## Keywords
 - 총 10개: 한국어 5 / 영어 3 / 중국어 간체 2. 빈 항목, 같은 뜻 반복 금지.
-- 한국어: 상품명 1개 + 카테고리·효능·성분·브랜드명(에이제트에이치) 중 실제 검색어.
-- 영어: 해외 고객이 쓰는 일반 명칭 + 브랜드명 AZH 포함.
+- 한국어: 상품명 1개 + 카테고리·효능·성분${brand().ko ? "·브랜드명(" + brand().ko + ")" : ""} 중 실제 검색어.
+- 영어: 해외 고객이 쓰는 일반 명칭 + 브랜드명 ${brand().en} 포함.
 - 중국어: 간체, 번역투가 아닌 중국 쇼핑 검색 실사용 표현.
 ## Alt 텍스트: 한국어 1~2 단어, 상품이 무엇인지 바로 알 수 있게. "이미지", "사진" 금지.
 
@@ -734,7 +781,7 @@ ${volBlock()}
 - 타이틀에는 상품명을 띄어쓰기까지 그대로 넣는다 (상품명 검색 대응).
 - Description 첫 문장 앞쪽(50자 안)에 상품명을 넣고, 타이틀 맨 앞 키워드도 Description 안에 한 번 자연스럽게 넣는다.
 - 한국어 Keywords에는 네이버 사용자가 실제로 치는 형태를 반영한다. 붙여 쓰는 검색어(예: 지성두피샴푸)와 띄어 쓰는 검색어 중 더 흔한 쪽을 고르고, 같은 단어의 띄어쓰기만 다른 변형을 두 번 넣지 않는다.
-- og:title은 타이틀에서 "| AZH"를 뺀 값 또는 공유용으로 조금 다듬은 값(40자 이내, 상품명 포함).
+- og:title은 타이틀에서 "| ${brand().en}"를 뺀 값 또는 공유용으로 조금 다듬은 값(40자 이내, 상품명 포함).
 - og:description은 Description과 같은 주제로 60~100자. 카카오톡·네이버 공유 카드에 쓰인다.
 - 타이틀, Description, og:title, og:description이 같은 상품과 같은 핵심 키워드를 말하도록 맞춘다.
 
@@ -801,13 +848,18 @@ ${volBlock()}
       let ok = false; try { ok = document.execCommand("copy"); } catch {} ta.remove();
       toast(ok ? "복사했습니다" : "복사가 막혀 있습니다. 직접 선택해 복사하세요."); }
   }
-  const getters = { title:()=>$("title").value, author:()=>AUTHOR, desc:()=>$("desc").value, kw:kwLine, alt:()=>$("alt").value,
+  const getters = { title:()=>$("title").value, author:author, desc:()=>$("desc").value, kw:kwLine, alt:()=>$("alt").value,
     ogTitle:()=>$("ogTitle").value, ogDesc:()=>$("ogDesc").value, html:headCode };
   document.querySelectorAll("[data-copy]").forEach(b => b.addEventListener("click", () => copy(getters[b.dataset.copy](), b)));
   ["title","desc","alt","ogTitle","ogDesc","pname"].forEach(id => $(id).addEventListener("input", validate));
   document.querySelectorAll('input[name=func]').forEach(r => r.addEventListener("change", () => { $("funcNote").hidden = !isFunc(); validate(); }));
   $("vol").addEventListener("input", validate);
   $("vols").addEventListener("input", volsHint);
+  $("brandSel").addEventListener("change", () => { brandState.sel = $("brandSel").value; saveBrand(); paintBrand(); validate(); });
+  [["brandEn","en"],["brandKo","ko"],["brandDomain","domain"]].forEach(([id, k]) => $(id).addEventListener("input", () => {
+    const v = brandState.vals[brandState.sel] = brandState.vals[brandState.sel] || {};
+    v[k] = $(id).value; saveBrand(); paintBrand(); validate();
+  }));
 
   function fullText() {
     const r = result || {}, pi = r.product_info || {}, f = pi.functional || {}, k = kwValues();
@@ -825,7 +877,7 @@ ${(r.product_names||[]).map(p=>"- "+p.name+" : "+p.reason+((p.search_terms||[]).
 ${$("title").value}
 
 [메타태그1 : Author]
-${AUTHOR}
+${author()}
 
 [메타태그2 : Description]
 ${$("desc").value}
@@ -902,6 +954,7 @@ ${(r.md_checks?.length ? r.md_checks : ["없음"]).map(x=>"- "+x).join("\n")}`;
   $("stop").addEventListener("click", () => ctl?.abort());
 
   // ---------- 시작 ----------
+  paintBrand();
   setForm(EXAMPLE_INPUT);
   render(EXAMPLE_RESULT);
 
